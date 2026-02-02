@@ -3,11 +3,12 @@ from typing import List
 from sqlmodel import Session, select
 from app.db import create_db_and_tables, get_session
 from app.models.project import Project, ProjectCreate
-from app.agents.producer import ProducerAgent
-from app.agents.screenwriter import ScreenwriterAgent
-from app.agents.director import DirectorAgent
-from app.agents.vfx import VFXAgent
-from app.agents.composer import ComposerAgent
+from app.agents import (
+    ProducerAgent, ScreenwriterAgent, DirectorAgent, VFXAgent, 
+    ComposerAgent, CinematographerAgent, ProductionDesignerAgent, 
+    CastingAgent, SoundDesignerAgent, EditorAgent, QAAgent, 
+    ChoreographerAgent, ComplianceAgent
+)
 
 app = FastAPI(
     title="Nadagam AI Movie Studio",
@@ -21,20 +22,39 @@ def on_startup():
 
 @app.get("/")
 def read_root():
-    return {"status": "online", "system": "Nadagam AI Studio"}
+    agents = [
+        "Producer", "Screenwriter", "Director", "Cinematographer",
+        "Production Designer", "Casting", "Composer", "Sound Designer",
+        "VFX & Physics", "Editor", "Choreographer & Stunt", "QA / Consistency",
+        "Compliance Engine"
+    ]
+    return {
+        "status": "online", 
+        "system": "Nadagam AI Studio",
+        "active_agents": agents,
+        "version": "1.0.0"
+    }
 
 @app.post("/api/projects/", response_model=Project)
 async def create_project(project: ProjectCreate, session: Session = Depends(get_session)):
     # 1. Orchestrate Agents (Producer Checks)
     producer = ProducerAgent()
-    # In a real app, this would be async and complex
+    mits_result = await producer.run_task({
+        "action": "calculate_mits",
+        "tier": project.pricing_tier,
+        "runtime": project.runtime_minutes
+    })
     
     # 2. Save to DB
     db_project = Project.from_orm(project)
+    if mits_result.success:
+        db_project.current_mits_cost = mits_result.data["total_mits"]
+        
     session.add(db_project)
     session.commit()
     session.refresh(db_project)
     return db_project
+
 
 @app.get("/api/projects/", response_model=List[Project])
 def read_projects(offset: int = 0, limit: int = 100, session: Session = Depends(get_session)):

@@ -8,10 +8,15 @@ class Project(SQLModel, table=True):
     genre: str
     target_audience: str
     runtime_minutes: int
-    languages: str # Comma-separated or JSON string
+    languages: str # Comma-separated
+    pricing_tier: str = "Starter" # Starter, Pro, Enterprise
     created_at: datetime = Field(default_factory=datetime.utcnow)
-    status: str = "concept" # concept, scripting, pre-viz, production, post, completed
+    status: str = "Development" # Development, Pre-Visualization, Production, Post-Production, Completed
     current_mits_cost: float = 0.0
+    temporal_consistency_lock: bool = False
+    compliance_certified: bool = False
+    metadata_json: Optional[str] = "{}" # Store extra agent-specific data
+
     
 class ProjectCreate(SQLModel):
     title: str
@@ -19,3 +24,5 @@ class ProjectCreate(SQLModel):
     target_audience: str
     runtime_minutes: int
     languages: str = "English"
+    pricing_tier: str = "Starter"
+

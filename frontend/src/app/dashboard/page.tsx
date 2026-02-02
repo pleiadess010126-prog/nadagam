@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 
 interface Project {
     id: number;
-    title: str;
+    title: string;
     genre: string;
     status: string;
     current_mits_cost: number;
@@ -31,7 +31,7 @@ export default function Dashboard() {
         <div className="container" style={{ paddingTop: '5rem' }}>
             <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '3rem' }}>
                 <h1 className="gradient-text" style={{ fontSize: '2.5rem' }}>Studio Dashboard</h1>
-                <button className="btn-primary" onClick={() => window.location.href = '/'}>
+                <button className="btn-primary" onClick={() => window.location.href = '/new-project'}>
                     New Production
                 </button>
             </header>
